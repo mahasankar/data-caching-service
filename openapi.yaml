@@ -1,0 +1,108 @@
+openapi: 3.0.0
+info:
+  title: Data Caching Service API
+  description: A RESTful API for managing a key-value cache with optional TTL (Time-To-Live).
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/data-caching-service
+    description: Local Development Server
+paths:
+  /v1/cache/set:
+    post:
+      summary: Set or Update a cache entry
+      operationId: setCache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCacheEntry'
+      responses:
+        '200':
+          description: Successfully cached the data
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Success
+
+  /v1/cache/retrieve:
+    post:
+      summary: Retrieve a value from the cache
+      operationId: retrieveCache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCacheFetch'
+      responses:
+        '200':
+          description: Value successfully retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Key not found in cache
+
+  /v1/cache/remove:
+    post:
+      summary: Remove an entry from the cache
+      operationId: deleteCache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataCacheRemove'
+      responses:
+        '200':
+          description: Successfully deleted or key was not present
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Deleted
+        '400':
+          description: Invalid request (e.g., missing key)
+
+components:
+  schemas:
+    DataCacheEntry:
+      type: object
+      properties:
+        key:
+          type: object
+          description: The unique identifier (can be a String, Integer, etc.)
+        value:
+          type: object
+          description: The data to be stored.
+        ttl:
+          type: integer
+          format: int64
+          description: Optional time-to-live duration.
+        timeUnit:
+          type: string
+          default: SECONDS
+          enum: [NANOSECONDS, MICROSECONDS, MILLISECONDS, SECONDS, MINUTES, HOURS, DAYS]
+      required:
+        - key
+
+    DataCacheFetch:
+      type: object
+      properties:
+        key:
+          type: object
+          description: The key to look up in the cache.
+      required:
+        - key
+
+    DataCacheRemove:
+      type: object
+      properties:
+        key:
+          type: object
+          description: The key to be removed from the cache.
+      required:
+        - key
